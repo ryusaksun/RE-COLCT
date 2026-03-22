@@ -24,14 +24,15 @@ enum AppTab: Int, CaseIterable {
 
 struct ContentView: View {
     @State private var selectedTab: AppTab = .gallery
+    @State private var hideChrome = false
 
     var body: some View {
-        VStack(spacing: 0) {
+        ZStack(alignment: .bottom) {
             Group {
                 switch selectedTab {
                 case .gallery:
                     NavigationStack {
-                        GalleryGridView()
+                        GalleryGridView(hideChrome: $hideChrome)
                     }
                 case .library:
                     NavigationStack {
@@ -46,6 +47,8 @@ struct ContentView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             CustomTabBar(selectedTab: $selectedTab)
+                .offset(y: hideChrome ? 100 : 0)
+                .animation(RETheme.Anim.mediumFade, value: hideChrome)
         }
         .ignoresSafeArea(.container, edges: .bottom)
         .background(RETheme.Colors.backgroundPrimary)

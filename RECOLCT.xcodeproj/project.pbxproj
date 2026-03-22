@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0E4F1FA408D3FE19CC4AFA08 /* PhotoEditSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E4CFCD434F9F50854E226E7 /* PhotoEditSheet.swift */; };
+		0E5B69FFFE77671394CBB480 /* WaterfallLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33C5EB1611EF9969B5D2F13E /* WaterfallLayout.swift */; };
 		15D4A659E4057574B536B178 /* TimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5886476D4FB8DDDFB1E56D2 /* TimelineView.swift */; };
 		2130EC70BE2267126CC46CF7 /* CustomTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA335AF83841D9045DC0C399 /* CustomTabBar.swift */; };
 		221ECEF7218B081C18A5FB8B /* Exhibition.swift in Sources */ = {isa = PBXBuildFile; fileRef = F665A27B0C7B63591E088E6D /* Exhibition.swift */; };
@@ -58,6 +59,7 @@
 		1F30101C2156DC0C00946D4D /* FavoritesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesView.swift; sourceTree = "<group>"; };
 		227F080AEA126D5A46A07C51 /* DocumentStorageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentStorageService.swift; sourceTree = "<group>"; };
 		23D7C2D2DA4265EC44F2BD3F /* PhotobookReaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotobookReaderView.swift; sourceTree = "<group>"; };
+		33C5EB1611EF9969B5D2F13E /* WaterfallLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterfallLayout.swift; sourceTree = "<group>"; };
 		346A2F0082646A67E9B4A5C8 /* Photo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Photo.swift; sourceTree = "<group>"; };
 		3CA8E66D4D6F18534FF6E3E4 /* ExhibitionPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExhibitionPlayerView.swift; sourceTree = "<group>"; };
 		421F07BE69EA33D6AD949815 /* Color+Hex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+Hex.swift"; sourceTree = "<group>"; };
@@ -135,6 +137,7 @@
 			children = (
 				953D80E9009CE2DC46BC3B0E /* Theme.swift */,
 				4B2DB50D78372AFDB64F56A0 /* Typography.swift */,
+				33C5EB1611EF9969B5D2F13E /* WaterfallLayout.swift */,
 				EF683E2E18536D66212F930D /* Animations */,
 				F0628615C8DEECE7F2CCE935 /* ViewModifiers */,
 			);
@@ -393,6 +396,7 @@
 				15D4A659E4057574B536B178 /* TimelineView.swift in Sources */,
 				F8C47E7133CA7E0F5DC5793B /* TransitionStyle.swift in Sources */,
 				2DA7898DB2D80FC5EB2F044E /* Typography.swift in Sources */,
+				0E5B69FFFE77671394CBB480 /* WaterfallLayout.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

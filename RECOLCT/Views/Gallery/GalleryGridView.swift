@@ -3,6 +3,8 @@ import SwiftData
 import PhotosUI
 
 struct GalleryGridView: View {
+    @Binding var hideChrome: Bool
+
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Photo.importedAt, order: .reverse) private var allPhotos: [Photo]
     @Query(sort: \Tag.name) private var allTags: [Tag]
@@ -13,6 +15,7 @@ struct GalleryGridView: View {
     @State private var importService = ImportService()
     @State private var selectedPhotoID: UUID?
     @State private var activeFilter: GalleryFilter = .all
+    @State private var lastScrollOffset: CGFloat = 0
 
     @Namespace private var heroNamespace
 
@@ -34,29 +37,35 @@ struct GalleryGridView: View {
 
             VStack(spacing: 0) {
                 // Header
-                HStack(spacing: 0) {
-                    Text("RE")
-                        .font(.system(size: 28, weight: .heavy))
-                        .foregroundStyle(RETheme.Colors.textPrimary)
-                    Text(":")
-                        .font(.system(size: 28, weight: .heavy))
-                        .foregroundStyle(RETheme.Colors.accent)
-                        .baselineOffset(3)
-                    Text("COLCT")
-                        .font(.system(size: 28, weight: .heavy))
-                        .foregroundStyle(RETheme.Colors.textPrimary)
-                    Spacer()
+                if !hideChrome {
+                    HStack(spacing: 0) {
+                        Text("RE")
+                            .font(.system(size: 28, weight: .heavy))
+                            .foregroundStyle(RETheme.Colors.textPrimary)
+                        Text(":")
+                            .font(.system(size: 28, weight: .heavy))
+                            .foregroundStyle(RETheme.Colors.accent)
+                            .baselineOffset(3)
+                        Text("COLCT")
+                            .font(.system(size: 28, weight: .heavy))
+                            .foregroundStyle(RETheme.Colors.textPrimary)
+                        Spacer()
+                    }
+                    .padding(.horizontal, RETheme.Spacing.contentPadding)
+                    .padding(.top, 12)
+                    .padding(.bottom, 8)
+                    .transition(.move(edge: .top).combined(with: .opacity))
                 }
-                .padding(.horizontal, RETheme.Spacing.contentPadding)
-                .padding(.top, 12)
-                .padding(.bottom, 8)
 
                 if allPhotos.isEmpty {
                     Spacer()
                     emptyState
                     Spacer()
                 } else {
-                    filterBar
+                    if !hideChrome {
+                        filterBar
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                    }
 
                     if photos.isEmpty {
                         Spacer()
@@ -71,14 +80,17 @@ struct GalleryGridView: View {
             }
 
             // Import button
-            VStack {
-                Spacer()
-                HStack {
+            if !hideChrome {
+                VStack {
                     Spacer()
-                    importButton
-                        .padding(.trailing, RETheme.Spacing.contentPadding)
-                        .padding(.bottom, RETheme.Layout.tabBarHeight + 16)
+                    HStack {
+                        Spacer()
+                        importButton
+                            .padding(.trailing, RETheme.Spacing.contentPadding)
+                            .padding(.bottom, RETheme.Layout.tabBarHeight + 16)
+                    }
                 }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
         .navigationBarHidden(true)
@@ -165,10 +177,42 @@ struct GalleryGridView: View {
 
     private var photoGrid: some View {
         ScrollView {
-            LazyVGrid(columns: RETheme.Layout.gridColumns3, spacing: RETheme.Spacing.gridGap) {
+            Color.clear.frame(height: 0)
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.frame(in: .named("gallery")).minY
+                } action: { newOffset in
+                    let delta = newOffset - lastScrollOffset
+                    lastScrollOffset = newOffset
+
+                    // Near top — always show chrome
+                    if newOffset > -10 && hideChrome {
+                        withAnimation(RETheme.Anim.mediumFade) {
+                            hideChrome = false
+                        }
+                        return
+                    }
+
+                    // Scrolling up — hide
+                    if delta < -8 && !hideChrome {
+                        withAnimation(RETheme.Anim.mediumFade) {
+                            hideChrome = true
+                        }
+                    }
+                    // Scrolling down — show
+                    if delta > 8 && hideChrome {
+                        withAnimation(RETheme.Anim.mediumFade) {
+                            hideChrome = false
+                        }
+                    }
+                }
+
+            WaterfallLayout(columns: 2, spacing: RETheme.Spacing.gridGap) {
                 ForEach(Array(photos.enumerated()), id: \.element.id) { index, photo in
                     PhotoGridItem(photo: photo, namespace: heroNamespace)
-                        .matchedTransitionSource(id: photo.id, in: heroNamespace)
+                        .matchedTransitionSource(id: photo.id, in: heroNamespace) { config in
+                            config.clipShape(RoundedRectangle(cornerRadius: 0))
+                                .background(.black)
+                        }
                         .staggeredAppear(index: index % 12)
                         .onTapGesture {
                             selectedPhotoID = photo.id
@@ -191,8 +235,10 @@ struct GalleryGridView: View {
                         }
                 }
             }
-            .padding(.bottom, RETheme.Layout.tabBarHeight + 80)
+            .padding(.horizontal, RETheme.Spacing.gridGap)
+            .padding(.bottom, hideChrome ? 20 : RETheme.Layout.tabBarHeight + 80)
         }
+        .coordinateSpace(name: "gallery")
     }
 
     // MARK: - Import Button
@@ -273,9 +319,14 @@ struct PhotoGridItem: View {
     let photo: Photo
     var namespace: Namespace.ID
 
+    private var aspectRatio: CGFloat {
+        guard photo.width > 0, photo.height > 0 else { return 1 }
+        return CGFloat(photo.width) / CGFloat(photo.height)
+    }
+
     var body: some View {
         Color.clear
-            .aspectRatio(1, contentMode: .fit)
+            .aspectRatio(aspectRatio, contentMode: .fit)
             .overlay {
                 AsyncThumbnailImage(fileName: photo.thumbnailFileName)
             }

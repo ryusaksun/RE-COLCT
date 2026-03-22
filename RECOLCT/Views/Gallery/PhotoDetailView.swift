@@ -10,7 +10,7 @@ struct PhotoDetailView: View {
     @Environment(\.modelContext) private var modelContext
 
     @State private var currentIndex: Int = 0
-    @State private var showUI = true
+    @State private var showUI = false
     @State private var showEditSheet = false
 
     var body: some View {
@@ -40,6 +40,12 @@ struct PhotoDetailView: View {
         .onAppear {
             if let idx = allPhotoIDs.firstIndex(of: photoID) {
                 currentIndex = idx
+            }
+            // Delay UI to let zoom transition complete
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                withAnimation(RETheme.Anim.quickFade) {
+                    showUI = true
+                }
             }
         }
         .sheet(isPresented: $showEditSheet) {
